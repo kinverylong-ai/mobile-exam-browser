@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/canvas">
+
+    <!-- Chrome-Style Modern Top App Bar -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/surface_1"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <!-- Omnibox URL & Search Field -->
+        <LinearLayout
+            android:id="@+id/omniboxContainer"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_omnibox"
+            android:paddingLeft="10dp"
+            android:paddingRight="8dp">
+
+            <!-- SSL Security Indicator Icon -->
+            <ImageView
+                android:id="@+id/sslLockIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_lock"
+                android:layout_marginRight="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Connection security" />
+
+            <!-- URL / Search Input -->
+            <EditText
+                android:id="@+id/urlInput"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Search or type URL"
+                android:textColorHint="@color/ink_subtle"
+                android:textColor="@color/ink"
+                android:textSize="14sp"
+                android:singleLine="true"
+                android:imeOptions="actionGo"
+                android:inputType="textUri" />
+
+            <!-- Clear URL Button -->
+            <ImageView
+                android:id="@+id/btnClearUrl"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_close"
+                android:tint="@color/ink_subtle"
+                android:padding="2dp"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Clear URL" />
+
+            <!-- Go / Run Button (Direct 1-tap navigation for pasted URLs) -->
+            <ImageView
+                android:id="@+id/btnNavGo"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_arrow_forward"
+                android:tint="@color/primary_hover"
+                android:padding="3dp"
+                android:layout_marginLeft="4dp"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Go" />
+        </LinearLayout>
+
+        <!-- Chrome Tab Counter Badge -->
+        <TextView
+            android:id="@+id/btnTabCount"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="@drawable/bg_tab_badge"
+            android:text="1"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink"
+            android:gravity="center"
+            android:layout_marginLeft="8dp"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- Chrome 3-Dots Menu Button -->
+        <ImageView
+            android:id="@+id/btnOverflowMenu"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_more_vert"
+            android:tint="@color/ink"
+            android:padding="4dp"
+            android:layout_marginLeft="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Options menu" />
+    </LinearLayout>
+
+    <!-- Chrome-Style Progress Bar -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2.5dp"
+        android:progressDrawable="@android:drawable/progress_horizontal"
+        android:visibility="gone"
+        android:max="100" />
+
+    <!-- Active Screen Share Banner (Subtle, sleek, non-intrusive) -->
+    <LinearLayout
+        android:id="@+id/bannerScreenShare"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_active_share"
+        android:gravity="center_vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/ic_dot_recording"
+            android:layout_marginRight="6dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="SCREEN SHARE ACTIVE"
+            android:textColor="@color/danger"
+            android:textStyle="bold"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnStopShareBanner"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:text="Stop Share"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:background="#D32F2F" />
+    </LinearLayout>
+
+    <!-- Main Web View Container for Multi-Tab support -->
+    <FrameLayout
+        android:id="@+id/webViewContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+    </FrameLayout>
+
+    <!-- Termux-Style CLI / IDE Accessory Keyboard Bar -->
+    <LinearLayout
+        android:id="@+id/termuxBarContainer"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/surface_2"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp"
+        android:visibility="visible">
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/btnTermuxEsc"
+                    style="@style/TermuxKey"
+                    android:text="ESC" />
+
+                <TextView
+                    android:id="@+id/btnTermuxTab"
+                    style="@style/TermuxKey"
+                    android:text="TAB" />
+
+                <TextView
+                    android:id="@+id/btnTermuxCtrl"
+                    style="@style/TermuxKey"
+                    android:text="CTRL" />
+
+                <TextView
+                    android:id="@+id/btnTermuxAlt"
+                    style="@style/TermuxKey"
+                    android:text="ALT" />
+
+                <TextView
+                    android:id="@+id/btnTermuxUp"
+                    style="@style/TermuxKey"
+                    android:text="▲" />
+
+                <TextView
+                    android:id="@+id/btnTermuxDown"
+                    style="@style/TermuxKey"
+                    android:text="▼" />
+
+                <TextView
+                    android:id="@+id/btnTermuxLeft"
+                    style="@style/TermuxKey"
+                    android:text="◀" />
+
+                <TextView
+                    android:id="@+id/btnTermuxRight"
+                    style="@style/TermuxKey"
+                    android:text="▶" />
+
+                <TextView
+                    android:id="@+id/btnTermuxCtrlC"
+                    style="@style/TermuxKey"
+                    android:text="^C" />
+
+                <TextView
+                    android:id="@+id/btnTermuxCtrlZ"
+                    style="@style/TermuxKey"
+                    android:text="^Z" />
+
+                <TextView
+                    android:id="@+id/btnTermuxCtrlD"
+                    style="@style/TermuxKey"
+                    android:text="^D" />
+
+                <TextView
+                    android:id="@+id/btnTermuxCtrlL"
+                    style="@style/TermuxKey"
+                    android:text="^L" />
+
+                <TextView
+                    android:id="@+id/btnTermuxSlash"
+                    style="@style/TermuxKey"
+                    android:text="/" />
+
+                <TextView
+                    android:id="@+id/btnTermuxDash"
+                    style="@style/TermuxKey"
+                    android:text="-" />
+
+                <TextView
+                    android:id="@+id/btnTermuxPipe"
+                    style="@style/TermuxKey"
+                    android:text="|" />
+
+                <TextView
+                    android:id="@+id/btnTermuxTilde"
+                    style="@style/TermuxKey"
+                    android:text="~" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <ImageView
+            android:id="@+id/btnTermuxHide"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_close"
+            android:tint="@color/ink_subtle"
+            android:padding="6dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Hide CLI Keys" />
+
+    </LinearLayout>
+
+    <!-- Clean Bottom Toolbar (Chrome Style + CLI Keys Toggle) -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:background="@color/surface_1"
+        android:gravity="center_vertical"
+        android:weightSum="6">
+
+        <ImageView
+            android:id="@+id/btnNavBack"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_arrow_back"
+            android:tint="@color/ink"
+            android:padding="11dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Back" />
+
+        <ImageView
+            android:id="@+id/btnNavForward"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_arrow_forward"
+            android:tint="@color/ink"
+            android:padding="11dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Forward" />
+
+        <ImageView
+            android:id="@+id/btnNavCliKeys"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_terminal"
+            android:tint="@color/primary_hover"
+            android:padding="11dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Toggle CLI / Termux Keys" />
+
+        <ImageView
+            android:id="@+id/btnNavHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_home"
+            android:tint="@color/ink"
+            android:padding="11dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Home" />
+
+        <ImageView
+            android:id="@+id/btnNavShare"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_screen_share"
+            android:tint="@color/ink"
+            android:padding="11dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Screen Share" />
+
+        <ImageView
+            android:id="@+id/btnNavReload"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/ic_refresh"
+            android:tint="@color/ink"
+            android:padding="11dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Reload" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GBrowser</string>
+    <string name="url_hint">Search or enter URL (e.g. meet.google.com or test)</string>
+    <string name="exam_mode">Exam Mode</string>
+    <string name="practice_mode">Practice Mode</string>
+    <string name="screen_sharing_active">SCREEN SHARING ACTIVE</string>
+    <string name="stop_share">Stop Share</string>
+    <string name="channel_name">Screen Sharing Service</string>
+    <string name="channel_desc">Active during screen share for proctored exams</string>
+</resources>

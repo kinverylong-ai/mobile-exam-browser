@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Candidate Interview & Screen Share Diagnostics</title>
+    <style>
+        :root {
+            --canvas: #010102;
+            --surface-1: #0f1011;
+            --surface-2: #141516;
+            --surface-3: #18191a;
+            --hairline: #23252a;
+            --hairline-strong: #34343a;
+            --ink: #f7f8f8;
+            --ink-muted: #d0d6e0;
+            --ink-subtle: #8a8f98;
+            --primary: #5e6ad2;
+            --primary-hover: #828fff;
+            --success: #27a644;
+            --danger: #eb5757;
+            --warning: #f2994a;
+        }
+
+        :root[data-theme="light"], html.light, html[data-theme="light"] {
+            --canvas: #ffffff;
+            --surface-1: #f8f9fa;
+            --surface-2: #f1f3f4;
+            --surface-3: #e8eaed;
+            --hairline: #dadce0;
+            --hairline-strong: #bdc1c6;
+            --ink: #202124;
+            --ink-muted: #3c4043;
+            --ink-subtle: #5f6368;
+            --primary: #1a73e8;
+            --primary-hover: #174ea6;
+        }
+
+        :root[data-theme="light"] .log-box, html.light .log-box {
+            background: #f1f3f4;
+            color: #202124;
+        }
+
+        :root[data-theme="light"] .brand-badge, html.light .brand-badge {
+            background-color: rgba(26, 115, 232, 0.1);
+            border-color: rgba(26, 115, 232, 0.25);
+            color: var(--primary);
+        }
+
+        :root[data-theme="light"] .status-pill, html.light .status-pill {
+            background: rgba(26, 115, 232, 0.12);
+            color: var(--primary-hover);
+            border: 1px solid rgba(26, 115, 232, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--canvas);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 16px;
+            padding-bottom: 60px;
+        }
+
+        header {
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--hairline);
+            padding-bottom: 14px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(94, 106, 210, 0.15);
+            border: 1px solid rgba(94, 106, 210, 0.3);
+            color: var(--primary-hover);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: var(--ink-subtle);
+            font-size: 13px;
+        }
+
+        .status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface-1);
+            border: 1px solid var(--hairline);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+
+        .status-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(94, 106, 210, 0.2);
+            color: var(--primary-hover);
+            border: 1px solid rgba(94, 106, 210, 0.4);
+        }
+
+        .card {
+            background-color: var(--surface-1);
+            border: 1px solid var(--hairline);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        button {
+            background-color: var(--surface-2);
+            color: var(--ink);
+            border: 1px solid var(--hairline-strong);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        button.btn-danger {
+            background-color: rgba(235, 87, 87, 0.15);
+            border-color: rgba(235, 87, 87, 0.4);
+            color: var(--danger);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .video-container {
+            width: 100%;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--hairline);
+            margin-top: 10px;
+            position: relative;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video {
+            width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .video-placeholder {
+            color: var(--ink-subtle);
+            font-size: 12px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .telemetry-item {
+            background: var(--surface-2);
+            border: 1px solid var(--hairline);
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+
+        .telemetry-label {
+            font-size: 11px;
+            color: var(--ink-subtle);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .telemetry-val {
+            font-size: 13px;
+            font-weight: 600;
+            font-family: monospace;
+            color: var(--ink);
+            word-break: break-all;
+        }
+
+        .telemetry-val.live {
+            color: var(--danger);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .meter-container {
+            width: 100%;
+            height: 10px;
+            background: var(--surface-2);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid var(--hairline);
+        }
+
+        .meter-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            transition: width 0.05s ease;
+        }
+
+        .log-box {
+            background: #000;
+            color: #a0aec0;
+            font-family: monospace;
+            font-size: 11px;
+            padding: 10px;
+            border-radius: 6px;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid var(--hairline);
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--surface-2);
+            border: 1px solid var(--hairline);
+        }
+
+        .card-title svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+            color: var(--primary-hover);
+            flex-shrink: 0;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 0 rgba(39, 166, 68, 0.7);
+            animation: pulse-ring 1.8s infinite cubic-bezier(0.66, 0, 0, 1);
+            display: inline-block;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(39, 166, 68, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(39, 166, 68, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(39, 166, 68, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-badge"><span class="pulse-dot"></span> GBrowser Candidate Suite</div>
+        <h1>Mobile Screen Share Diagnostics</h1>
+        <p class="subtitle">Validates getDisplayMedia over HTTPS, WebRTC loopback, camera, mic, and mobile identity.</p>
+    </header>
+
+    <div class="status-banner">
+        <div>
+            <div style="font-weight: 600; font-size: 13px;">Developer Console Ready</div>
+            <div style="font-size: 11px; color: var(--ink-subtle);">Tap [Console] in menu anytime to inspect DOM, logs & network</div>
+        </div>
+        <div class="status-pill"><span class="pulse-dot"></span> Console Active</div>
+    </div>
+
+    <!-- 1. Screen Share Test -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.11-.9-2-2-2H4c-1.11 0-2 .89-2 2v10c0 1.1.89 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6zm9 3.5v-2l4 3.5-4 3.5v-2c-3.1 0-5.1 1-6.6 3.2.6-3 2.4-6 6.6-6.2z"/></svg>
+                1. Screen Share Test (getDisplayMedia)
+            </div>
+            <span class="tag" id="shareStatus">Ready</span>
+        </div>
+        <div class="btn-group">
+            <button id="btnStartShare" class="btn-primary" onclick="startScreenShare()">
+                Start Screen Share
+            </button>
+            <button id="btnStopShare" class="btn-danger" onclick="stopScreenShare()" disabled>
+                Stop Share
+            </button>
+        </div>
+
+        <div class="video-container">
+            <video id="screenVideo" autoplay playsinline muted></video>
+            <div id="screenPlaceholder" class="video-placeholder">Your phone screen capture will mirror here live</div>
+        </div>
+
+        <div class="telemetry-grid">
+            <div class="telemetry-item">
+                <div class="telemetry-label">Stream Status</div>
+                <div class="telemetry-val" id="streamStatus">Inactive</div>
+            </div>
+            <div class="telemetry-item">
+                <div class="telemetry-label">Resolution</div>
+                <div class="telemetry-val" id="streamRes">0 × 0</div>
+            </div>
+            <div class="telemetry-item">
+                <div class="telemetry-label">Frame Rate</div>
+                <div class="telemetry-val" id="streamFps">-- fps</div>
+            </div>
+            <div class="telemetry-item">
+                <div class="telemetry-label">Display Surface</div>
+                <div class="telemetry-val" id="streamSurface">monitor</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. WebRTC PeerConnection Loopback Test -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                2. WebRTC Remote Stream Loopback
+            </div>
+            <span class="tag" id="webrtcStatus">Not Started</span>
+        </div>
+        <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 10px;">
+            Simulates what the interviewer sees by transmitting the screen track through WebRTC P2P (pc1 → pc2).
+        </p>
+        <div class="btn-group">
+            <button id="btnWebrtc" class="btn-primary" onclick="runWebRTCLoopback()">
+                Run WebRTC Loopback
+            </button>
+        </div>
+        <div class="video-container" style="min-height: 140px;">
+            <video id="webrtcRemoteVideo" autoplay playsinline muted></video>
+            <div id="webrtcPlaceholder" class="video-placeholder">Interviewer's received video stream will display here</div>
+        </div>
+    </div>
+
+    <!-- 3. MediaRecorder Test -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                3. MediaRecorder Test (Proctored Clip Recording)
+            </div>
+            <span class="tag" id="recorderStatus">Idle</span>
+        </div>
+        <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 10px;">
+            Tests test-platform recording compatibility. Records 5s of phone screen and plays it back.
+        </p>
+        <div class="btn-group">
+            <button id="btnRecord" onclick="startRecording()">
+                Record 5s Clip
+            </button>
+        </div>
+        <div id="recordingPlaybackArea" style="display: none; margin-top: 10px;">
+            <video id="recordedVideo" controls playsinline style="width: 100%; max-height: 200px; border-radius: 6px;"></video>
+            <div style="margin-top: 8px;">
+                <a id="downloadRecordLink" style="color: var(--primary-hover); font-size: 12px; text-decoration: underline;" download="interview_screen_test.webm">Download Recorded Clip (.webm)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Camera & Microphone Test -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+                4. Candidate Camera & Mic (getUserMedia)
+            </div>
+            <span class="tag" id="avStatus">Idle</span>
+        </div>
+        <div class="btn-group">
+            <button id="btnAV" class="btn-primary" onclick="startAVTest()">
+                Start Camera & Mic
+            </button>
+            <button id="btnStopAV" class="btn-danger" onclick="stopAVTest()" disabled>
+                Stop AV
+            </button>
+        </div>
+        <div class="video-container" style="min-height: 140px;">
+            <video id="avVideo" autoplay playsinline muted></video>
+            <div id="avPlaceholder" class="video-placeholder">Candidate selfie camera will display here</div>
+        </div>
+        <div style="margin-top: 10px;">
+            <div class="telemetry-label">Microphone Audio Level</div>
+            <div class="meter-container">
+                <div id="audioMeterBar" class="meter-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Honest Mobile Identity Audit -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                5. Honest Mobile Device Identity
+            </div>
+            <span class="tag" style="color: var(--success);">Verified</span>
+        </div>
+        <div class="telemetry-grid" style="grid-template-columns: 1fr;">
+            <div class="telemetry-item">
+                <div class="telemetry-label">User-Agent</div>
+                <div class="telemetry-val" id="valUA">--</div>
+            </div>
+            <div class="telemetry-item">
+                <div class="telemetry-label">Platform & Architecture</div>
+                <div class="telemetry-val" id="valPlatform">--</div>
+            </div>
+            <div class="telemetry-item">
+                <div class="telemetry-label">Screen & DPR</div>
+                <div class="telemetry-val" id="valScreen">--</div>
+            </div>
+            <div class="telemetry-item">
+                <div class="telemetry-label">Touch Support</div>
+                <div class="telemetry-val" id="valTouch">--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagnostic Logs -->
+    <div class="card">
+        <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            Diagnostic Console
+        </div>
+        <div id="logBox" class="log-box">Ready. Tap 'Start Screen Share' above to test.</div>
+    </div>
+
+    <script>
+        let currentScreenStream = null;
+        let currentAVStream = null;
+        let audioContext = null;
+        let audioMeterAnim = null;
+        let pc1 = null, pc2 = null;
+
+        function log(msg) {
+            const box = document.getElementById('logBox');
+            const time = new Date().toTimeString().split(' ')[0];
+            box.textContent = `[${time}] ${msg}\n` + box.textContent;
+            console.log(msg);
+        }
+
+        function initIdentity() {
+            document.getElementById('valUA').textContent = navigator.userAgent;
+            document.getElementById('valPlatform').textContent = `${navigator.platform} | Mobile: ${navigator.userAgentData ? navigator.userAgentData.mobile : 'Yes'}`;
+            document.getElementById('valScreen').textContent = `${window.screen.width} × ${window.screen.height} (DPR: ${window.devicePixelRatio})`;
+            document.getElementById('valTouch').textContent = `Max Touch Points: ${navigator.maxTouchPoints}`;
+        }
+
+        async function startScreenShare() {
+            log("Requesting navigator.mediaDevices.getDisplayMedia({ video: true })...");
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { frameRate: { ideal: 30, max: 30 } },
+                    audio: false
+                });
+
+                currentScreenStream = stream;
+                const video = document.getElementById('screenVideo');
+                video.srcObject = stream;
+                document.getElementById('screenPlaceholder').style.display = 'none';
+
+                document.getElementById('btnStartShare').disabled = true;
+                document.getElementById('btnStopShare').disabled = false;
+                document.getElementById('shareStatus').textContent = "Sharing Live";
+                document.getElementById('shareStatus').style.color = "var(--danger)";
+                document.getElementById('streamStatus').className = "telemetry-val live";
+                document.getElementById('streamStatus').textContent = "ACTIVE";
+
+                const track = stream.getVideoTracks()[0];
+                const settings = track.getSettings();
+                document.getElementById('streamRes').textContent = `${settings.width || 720} × ${settings.height || 1280}`;
+                document.getElementById('streamFps').textContent = `${settings.frameRate || 30} fps`;
+                document.getElementById('streamSurface').textContent = settings.displaySurface || 'monitor';
+
+                log(`Screen share active! Track: ${track.label} (${track.id})`);
+
+                track.onended = function() {
+                    log("Screen share track onended event fired!");
+                    onScreenShareEnded();
+                };
+            } catch (err) {
+                log(`Screen share error: ${err.name} - ${err.message}`);
+                alert(`Screen share error: ${err.message}`);
+            }
+        }
+
+        function stopScreenShare() {
+            if (currentScreenStream) {
+                const track = currentScreenStream.getVideoTracks()[0];
+                if (track) track.stop();
+                onScreenShareEnded();
+            }
+        }
+
+        function onScreenShareEnded() {
+            document.getElementById('btnStartShare').disabled = false;
+            document.getElementById('btnStopShare').disabled = true;
+            document.getElementById('shareStatus').textContent = "Stopped";
+            document.getElementById('shareStatus').style.color = "var(--ink-subtle)";
+            document.getElementById('streamStatus').className = "telemetry-val";
+            document.getElementById('streamStatus').textContent = "ENDED";
+            document.getElementById('screenPlaceholder').style.display = 'block';
+            document.getElementById('screenVideo').srcObject = null;
+            currentScreenStream = null;
+            log("Screen share stopped.");
+        }
+
+        async function runWebRTCLoopback() {
+            if (!currentScreenStream) {
+                alert("Please start screen share first (Card 1) before testing WebRTC loopback!");
+                return;
+            }
+
+            log("Starting WebRTC P2P loopback...");
+            document.getElementById('webrtcStatus').textContent = "Connecting...";
+
+            try {
+                pc1 = new RTCPeerConnection();
+                pc2 = new RTCPeerConnection();
+
+                pc1.onicecandidate = e => {
+                    if (e.candidate) pc2.addIceCandidate(e.candidate);
+                };
+                pc2.onicecandidate = e => {
+                    if (e.candidate) pc1.addIceCandidate(e.candidate);
+                };
+
+                pc2.ontrack = e => {
+                    log("pc2 received remote screen track successfully!");
+                    const remoteVideo = document.getElementById('webrtcRemoteVideo');
+                    remoteVideo.srcObject = e.streams[0];
+                    document.getElementById('webrtcPlaceholder').style.display = 'none';
+                    document.getElementById('webrtcStatus').textContent = "P2P Connected";
+                    document.getElementById('webrtcStatus').style.color = "var(--success)";
+                };
+
+                currentScreenStream.getTracks().forEach(track => pc1.addTrack(track, currentScreenStream));
+
+                const offer = await pc1.createOffer();
+                await pc1.setLocalDescription(offer);
+                await pc2.setRemoteDescription(offer);
+
+                const answer = await pc2.createAnswer();
+                await pc2.setLocalDescription(answer);
+                await pc1.setRemoteDescription(answer);
+
+                log("WebRTC offer/answer negotiated successfully!");
+            } catch (err) {
+                log(`WebRTC Loopback Error: ${err.message}`);
+                document.getElementById('webrtcStatus').textContent = "Failed";
+            }
+        }
+
+        async function startRecording() {
+            if (!currentScreenStream) {
+                alert("Please start screen share first (Card 1) before testing MediaRecorder!");
+                return;
+            }
+
+            try {
+                log("Starting 5-second MediaRecorder session...");
+                const recorder = new MediaRecorder(currentScreenStream, { mimeType: 'video/webm' });
+                const chunks = [];
+
+                recorder.ondataavailable = e => {
+                    if (e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const recVideo = document.getElementById('recordedVideo');
+                    recVideo.src = url;
+                    document.getElementById('downloadRecordLink').href = url;
+                    document.getElementById('recordingPlaybackArea').style.display = 'block';
+                    document.getElementById('recorderStatus').textContent = "Complete";
+                    document.getElementById('recorderStatus').style.color = "var(--success)";
+                    document.getElementById('btnRecord').disabled = false;
+                    log(`Recording finished! Size: ${Math.round(blob.size / 1024)} KB`);
+                };
+
+                recorder.start();
+                document.getElementById('recorderStatus').textContent = "Recording (5s)...";
+                document.getElementById('recorderStatus').style.color = "var(--danger)";
+                document.getElementById('btnRecord').disabled = true;
+
+                setTimeout(() => {
+                    if (recorder.state === 'recording') recorder.stop();
+                }, 5000);
+            } catch (err) {
+                log(`MediaRecorder Error: ${err.message}`);
+            }
+        }
+
+        async function startAVTest() {
+            log("Calling navigator.mediaDevices.getUserMedia({ video: true, audio: true })...");
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                currentAVStream = stream;
+
+                const video = document.getElementById('avVideo');
+                video.srcObject = stream;
+                document.getElementById('avPlaceholder').style.display = 'none';
+
+                document.getElementById('btnAV').disabled = true;
+                document.getElementById('btnStopAV').disabled = false;
+                document.getElementById('avStatus').textContent = "Live AV";
+                document.getElementById('avStatus').style.color = "var(--success)";
+
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioContext.createMediaStreamSource(stream);
+                const analyser = audioContext.createAnalyser();
+                analyser.fftSize = 64;
+                source.connect(analyser);
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                const meterBar = document.getElementById('audioMeterBar');
+
+                function updateMeter() {
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+                    const avg = sum / dataArray.length;
+                    const percent = Math.min(100, Math.round((avg / 128) * 100));
+                    meterBar.style.width = percent + '%';
+                    audioMeterAnim = requestAnimationFrame(updateMeter);
+                }
+                updateMeter();
+                log("Camera and microphone stream initialized successfully!");
+            } catch (err) {
+                log(`getUserMedia error: ${err.name} - ${err.message}`);
+                alert(`Camera/Mic Error: ${err.message}`);
+            }
+        }
+
+        function stopAVTest() {
+            if (currentAVStream) {
+                currentAVStream.getTracks().forEach(t => t.stop());
+                currentAVStream = null;
+            }
+            if (audioMeterAnim) cancelAnimationFrame(audioMeterAnim);
+            if (audioContext) audioContext.close();
+            document.getElementById('audioMeterBar').style.width = '0%';
+            document.getElementById('avVideo').srcObject = null;
+            document.getElementById('avPlaceholder').style.display = 'block';
+            document.getElementById('btnAV').disabled = false;
+            document.getElementById('btnStopAV').disabled = true;
+            document.getElementById('avStatus').textContent = "Stopped";
+            document.getElementById('avStatus').style.color = "var(--ink-subtle)";
+            log("Camera and microphone stopped.");
+        }
+
+        window.onload = initIdentity;
+    </script>
+</body>
+</html>
